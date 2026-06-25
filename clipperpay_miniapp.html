@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ClipperPay</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --bg: #0d0d0f;
+    --surface: #16161a;
+    --surface2: #1e1e24;
+    --border: #2a2a32;
+    --accent1: #c0392b;
+    --accent2: #8e44ad;
+    --accent3: #f39c12;
+    --grad: linear-gradient(135deg, #c0392b 0%, #8e44ad 60%, #f39c12 100%);
+    --grad-soft: linear-gradient(135deg, rgba(192,57,43,0.18) 0%, rgba(142,68,173,0.18) 60%, rgba(243,156,18,0.10) 100%);
+    --text: #f0f0f5;
+    --muted: #7a7a8c;
+    --success: #2ecc71;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 80px;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px 10px;
+  }
+  .logo {
+    font-size: 20px;
+    font-weight: 800;
+    background: var(--grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.5px;
+  }
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--grad);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700; color: #fff;
+  }
+
+  /* PAGES */
+  .page { display: none; padding: 0 16px; }
+  .page.active { display: block; }
+
+  /* HOME PAGE */
+  .hero-card {
+    background: var(--grad-soft);
+    border: 1px solid rgba(192,57,43,0.25);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-card::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    background: var(--grad);
+    border-radius: 50%;
+    opacity: 0.08;
+    filter: blur(20px);
+  }
+  .hero-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .hero-value {
+    font-size: 36px;
+    font-weight: 800;
+    background: var(--grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .hero-sub {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px 14px;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 6px;
+  }
+  .stat-val {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .stat-val span {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .total-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .total-card .label { font-size: 13px; color: var(--muted); }
+  .total-card .value { font-size: 20px; font-weight: 700; color: var(--text); }
+
+  /* SUBMIT BUTTON */
+  .submit-btn {
+    width: 100%;
+    padding: 16px;
+    border-radius: var(--radius);
+    border: none;
+    background: var(--grad);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: opacity 0.15s, transform 0.1s;
+    margin-bottom: 8px;
+  }
+  .submit-btn:active { opacity: 0.85; transform: scale(0.98); }
+
+  /* WALLET PAGE */
+  .wallet-balance {
+    text-align: center;
+    padding: 30px 20px 24px;
+    background: var(--grad-soft);
+    border: 1px solid rgba(142,68,173,0.2);
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .wallet-balance .bal-label {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .wallet-balance .bal-amount {
+    font-size: 48px;
+    font-weight: 800;
+    background: var(--grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+  .wallet-balance .bal-sym {
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .wallet-address-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .wallet-address-card .addr-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .edit-btn {
+    background: none;
+    border: none;
+    color: var(--accent2);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+  }
+  .addr-value {
+    font-size: 12px;
+    color: var(--text);
+    word-break: break-all;
+    line-height: 1.5;
+    font-family: monospace;
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .addr-value.empty {
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    text-align: center;
+  }
+  .copy-btn {
+    width: 100%;
+    padding: 11px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .copy-btn:active { background: var(--border); }
+
+  /* CURRENCY SELECT */
+  .currency-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .currency-card .cur-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+  .cur-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .cur-opt {
+    padding: 10px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .cur-opt.active {
+    border-color: var(--accent2);
+    color: var(--text);
+    background: rgba(142,68,173,0.15);
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: 20px 20px 0 0;
+    padding: 24px 20px 36px;
+    width: 100%;
+    animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .modal h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .modal p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .modal input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 13px 14px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: monospace;
+    margin-bottom: 12px;
+    outline: none;
+  }
+  .modal input:focus { border-color: var(--accent2); }
+  .modal-save {
+    width: 100%;
+    padding: 14px;
+    background: var(--grad);
+    border: none;
+    border-radius: var(--radius-sm);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 8px;
+  }
+  .modal-cancel {
+    width: 100%;
+    padding: 12px;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--muted);
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 200;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    padding-left: 2px;
+  }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(13,13,15,0.95);
+    backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 10px 0 20px;
+    z-index: 50;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 4px 0;
+    transition: opacity 0.15s;
+  }
+  .nav-icon {
+    font-size: 22px;
+    line-height: 1;
+  }
+  .nav-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: color 0.15s;
+  }
+  .nav-item.active .nav-label {
+    background: var(--grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .nav-dot {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--grad);
+    margin-top: 2px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .nav-item.active .nav-dot { opacity: 1; }
+
+  /* VIDEO SUBMIT AREA */
+  .upload-area {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 36px 20px;
+    text-align: center;
+    margin-bottom: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    background: var(--surface);
+  }
+  .upload-area:active { border-color: var(--accent2); }
+  .upload-icon { font-size: 40px; margin-bottom: 10px; }
+  .upload-text { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .upload-sub { font-size: 12px; color: var(--muted); }
+
+  .info-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .key { font-size: 13px; color: var(--muted); }
+  .info-row .val { font-size: 13px; font-weight: 600; color: var(--text); }
+  .val.green { color: var(--success); }
+  .val.grad {
+    background: var(--grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">ClipperPay</div>
+  <div class="avatar" id="avatarEl">ЮЗ</div>
+</div>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+
+  <div class="hero-card">
+    <div class="hero-label">Заработано за всё время</div>
+    <div class="hero-value" id="totalEarned">0 <span style="font-size:20px">₽</span></div>
+    <div class="hero-sub">Продолжай — каждая нарезка считается 🎬</div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">За всё время</div>
+      <div class="stat-val" id="totalApproved">0 <span>шт</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Сегодня</div>
+      <div class="stat-val" id="todayApproved">0 <span>шт</span></div>
+    </div>
+  </div>
+
+  <div class="total-card">
+    <div>
+      <div class="label">Текущий баланс</div>
+    </div>
+    <div class="value" id="currentBal">0 ₽</div>
+  </div>
+
+  <div class="section-title">Действия</div>
+  <button class="submit-btn" onclick="openSubmitModal()">🎬 Сдать нарезку на проверку</button>
+
+</div>
+
+<!-- WALLET PAGE -->
+<div class="page" id="page-wallet">
+
+  <div class="wallet-balance">
+    <div class="bal-label">Ваш баланс</div>
+    <div class="bal-amount" id="walletBal">0 <span class="bal-sym">₽</span></div>
+  </div>
+
+  <div class="wallet-address-card">
+    <div class="addr-label">
+      <span>USDT ERC-20 адрес</span>
+      <button class="edit-btn" onclick="openEditWallet()">✏️</button>
+    </div>
+    <div class="addr-value" id="walletAddr">Адрес не указан</div>
+    <button class="copy-btn" onclick="copyAddress()">📋 Скопировать адрес</button>
+  </div>
+
+  <div class="currency-card">
+    <div class="cur-label">Валюта выплат 💱</div>
+    <div class="cur-options">
+      <div class="cur-opt active" onclick="setCurrency('rub', this)">🇷🇺 Рубль</div>
+      <div class="cur-opt" onclick="setCurrency('uah', this)">🇺🇦 Гривна</div>
+      <div class="cur-opt" onclick="setCurrency('usd', this)">🇺🇸 Доллар</div>
+      <div class="cur-opt" onclick="setCurrency('eur', this)">🇪🇺 Евро</div>
+    </div>
+  </div>
+
+  <div class="section-title">Детали</div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0 14px;">
+    <div class="info-row">
+      <span class="key">Ставка за видео</span>
+      <span class="val grad" id="rateDisplay">80 ₽</span>
+    </div>
+    <div class="info-row">
+      <span class="key">Метод выплаты</span>
+      <span class="val">USDT ERC-20</span>
+    </div>
+    <div class="info-row">
+      <span class="key">Статус</span>
+      <span class="val green">✓ Активен</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- SUBMIT MODAL -->
+<div class="modal-overlay" id="submitModal">
+  <div class="modal">
+    <h3>🎬 Сдать нарезку</h3>
+    <p>Отправь видео через Telegram бота — нажми кнопку ниже и загрузи файл прямо в чате.</p>
+    <button class="modal-save" onclick="goToBot()">Открыть бота</button>
+    <button class="modal-cancel" onclick="closeSubmitModal()">Отмена</button>
+  </div>
+</div>
+
+<!-- EDIT WALLET MODAL -->
+<div class="modal-overlay" id="editWalletModal">
+  <div class="modal">
+    <h3>✏️ Изменить адрес</h3>
+    <p>Вставь свой USDT ERC-20 адрес кошелька</p>
+    <input type="text" id="walletInput" placeholder="0x..." />
+    <button class="modal-save" onclick="saveWallet()">Сохранить</button>
+    <button class="modal-cancel" onclick="closeEditWallet()">Отмена</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="nav-item active" onclick="showPage('home', this)">
+    <div class="nav-icon">🏠</div>
+    <div class="nav-label">Главная</div>
+    <div class="nav-dot"></div>
+  </div>
+  <div class="nav-item" onclick="showPage('wallet', this)">
+    <div class="nav-icon">💳</div>
+    <div class="nav-label">Кошелёк</div>
+    <div class="nav-dot"></div>
+  </div>
+</div>
+
+<script>
+// State
+const state = {
+  balance: 0,
+  totalEarned: 0,
+  totalApproved: 0,
+  todayApproved: 0,
+  currency: 'rub',
+  walletAddress: '',
+  nickname: 'ЮЗ'
+};
+
+const currencies = {
+  rub: { symbol: '₽', rate: 80 },
+  uah: { symbol: '₴', rate: 50 },
+  usd: { symbol: '$', rate: 1 },
+  eur: { symbol: '€', rate: 0.9 }
+};
+
+// Init Telegram WebApp
+const tg = window.Telegram?.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
+  const user = tg.initDataUnsafe?.user;
+  if (user) {
+    const initials = (user.first_name?.[0] || '') + (user.last_name?.[0] || user.first_name?.[1] || '');
+    document.getElementById('avatarEl').textContent = initials.toUpperCase() || 'ЮЗ';
+    state.nickname = user.first_name || 'Пользователь';
+  }
+}
+
+function updateUI() {
+  const sym = currencies[state.currency].symbol;
+  const rate = currencies[state.currency].rate;
+  document.getElementById('totalEarned').innerHTML = `${state.totalEarned} <span style="font-size:20px">${sym}</span>`;
+  document.getElementById('totalApproved').innerHTML = `${state.totalApproved} <span>шт</span>`;
+  document.getElementById('todayApproved').innerHTML = `${state.todayApproved} <span>шт</span>`;
+  document.getElementById('currentBal').textContent = `${state.balance} ${sym}`;
+  document.getElementById('walletBal').innerHTML = `${state.balance} <span class="bal-sym">${sym}</span>`;
+  document.getElementById('rateDisplay').textContent = `${rate} ${sym}`;
+  document.getElementById('walletAddr').textContent = state.walletAddress || 'Адрес не указан';
+  if (!state.walletAddress) document.getElementById('walletAddr').classList.add('empty');
+  else document.getElementById('walletAddr').classList.remove('empty');
+}
+
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  el.classList.add('active');
+}
+
+function setCurrency(cur, el) {
+  state.currency = cur;
+  document.querySelectorAll('.cur-opt').forEach(o => o.classList.remove('active'));
+  el.classList.add('active');
+  updateUI();
+  showToast('Валюта изменена');
+}
+
+function openEditWallet() {
+  document.getElementById('walletInput').value = state.walletAddress;
+  document.getElementById('editWalletModal').classList.add('open');
+}
+function closeEditWallet() {
+  document.getElementById('editWalletModal').classList.remove('open');
+}
+function saveWallet() {
+  const val = document.getElementById('walletInput').value.trim();
+  if (!val) { showToast('Введи адрес'); return; }
+  state.walletAddress = val;
+  updateUI();
+  closeEditWallet();
+  showToast('Адрес сохранён ✓');
+}
+
+function copyAddress() {
+  if (!state.walletAddress) { showToast('Сначала добавь адрес'); return; }
+  navigator.clipboard?.writeText(state.walletAddress).then(() => showToast('Скопировано ✓'));
+}
+
+function openSubmitModal() {
+  document.getElementById('submitModal').classList.add('open');
+}
+function closeSubmitModal() {
+  document.getElementById('submitModal').classList.remove('open');
+}
+function goToBot() {
+  closeSubmitModal();
+  showToast('Открываю бота...');
+  if (tg) tg.close();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// Init
+updateUI();
+</script>
+</body>
+</html>
